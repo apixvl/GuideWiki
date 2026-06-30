@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuideWiki</title>
+<style>
+:root {
+  --bg:           #0d1117;
+  --surface:      #161b27;
+  --surface2:     #1e2535;
+  --surface3:     #252e42;
+  --cyan:         #17b9cc;
+  --cyan-bright:  #3dd6e8;
+  --cyan-dim:     #0d7a8a;
+  --cyan-deep:    #094f5c;
+  --powder:       #c8eaf2;
+  --powder2:      #e4f5fa;
+  --text:         #e8f4f8;
+  --text-dim:     #8ab0bc;
+  --text-muted:   #4e7080;
+  --accent:       #F88379;
+  --accent-dark:  #c4514a;
+  --green:        #5ecfa0;
+  --gold:         #f5c842;
+  --gold-dim:     #b8921f;
+  --border:       rgba(23,185,204,0.18);
+  --border2:      rgba(23,185,204,0.38);
+  --border3:      rgba(23,185,204,0.65);
+  --shadow-cyan:  5px 5px 0 var(--cyan-dim);
+  --shadow-soft:  0 2px 16px rgba(0,0,0,0.4);
+  --guide-full:        #60a5fa;
+  --guide-pct100:      #f5c842;
+  --guide-individual:  #34d399;
+  --guide-collectible: #f87171;
+  --guide-boss:        #a78bfa;
+  --guide-tips:        #fb923c;
+  --guide-other:       #94a3b8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(23,185,204,0.07) 0%, transparent 70%),
+    repeating-linear-gradient(0deg, transparent, transparent 47px, rgba(23,185,204,0.03) 47px, rgba(23,185,204,0.03) 48px),
+    repeating-linear-gradient(90deg, transparent, transparent 47px, rgba(23,185,204,0.03) 47px, rgba(23,185,204,0.03) 48px);
+  font-family: verdana, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+}
+
+#site-header {
+  background: var(--surface);
+  border-bottom: 3px solid var(--cyan);
+  box-shadow: 0 3px 0 var(--cyan-dim), var(--shadow-soft);
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+#header-inner {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 58px;
+}
+#logo {
+  font-size: 19px;
+  font-weight: bold;
+  color: var(--powder2);
+  text-shadow: 0 0 18px rgba(23,185,204,0.5), 2px 2px 0 var(--cyan-deep);
+  cursor: pointer;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#logo span { color: var(--cyan-bright); }
+
+.search-wrap { position: relative; flex: 1; min-width: 0; }
+#search-input {
+  font-family: verdana, sans-serif;
+  font-size: 13px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-bottom: 2px solid var(--cyan-dim);
+  color: var(--text);
+  padding: 8px 14px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+#search-input:focus { border-color: var(--cyan); box-shadow: 0 2px 0 var(--cyan-bright); }
+#search-input::placeholder { color: var(--text-muted); }
+#search-dropdown {
+  position: absolute;
+  top: 100%; left: 0; right: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border3);
+  border-top: 2px solid var(--cyan);
+  z-index: 200;
+  display: none;
+  max-height: 340px;
+  overflow-y: auto;
+  box-shadow: var(--shadow-soft);
+}
+.sd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  color: var(--powder);
+  transition: background 0.1s;
+}
+.sd-item:hover { background: var(--surface3); color: var(--cyan-bright); }
+.sd-item img { width: 36px; height: 36px; object-fit: cover; border: 1px solid var(--border2); flex-shrink: 0; background: var(--surface3); }
+.sd-item-info { flex: 1; min-width: 0; }
+.sd-item-name { font-size: 12px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-item-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.sd-item-badge { font-size: 9px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; padding: 2px 6px; border: 1px solid; flex-shrink: 0; }
+.sd-section-label { padding: 6px 14px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); background: var(--surface3); border-bottom: 1px solid var(--border); }
+.sd-none { padding: 12px 16px; color: var(--text-dim); font-size: 13px; font-style: italic; }
+.sd-loading { padding: 12px 16px; color: var(--cyan); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+
+.header-btn {
+  font-family: verdana, sans-serif;
+  font-size: 11px;
+  color: #fff;
+  border: none;
+  border-bottom: 3px solid;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: filter 0.15s, transform 0.1s;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+}
+.header-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+.btn-accent { background: var(--accent); border-bottom-color: var(--accent-dark); }
+.btn-accent:hover { filter: brightness(0.9); }
+.btn-cyan { background: var(--cyan-dim); border-bottom-color: var(--cyan-deep); }
+.btn-cyan:hover { filter: brightness(1.15); }
+
+#main-layout {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 22px;
+}
+@media (max-width: 720px) {
+  #main-layout { grid-template-columns: 1fr; }
+  #sidebar { order: 2; }
+}
+
+.sidebar-block {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-top: 3px solid var(--cyan);
+  box-shadow: 4px 4px 0 rgba(23,185,204,0.15);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.sidebar-title {
+  background: linear-gradient(90deg, var(--cyan-deep), rgba(9,79,92,0.4));
+  color: var(--cyan-bright);
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border2);
+}
+.sidebar-body { padding: 5px 0; }
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--powder);
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, padding-left 0.1s;
+  border-left: 2px solid transparent;
+  line-height: 1.3;
+}
+.sidebar-link:hover { color: var(--cyan-bright); background: rgba(23,185,204,0.07); border-left-color: var(--cyan); padding-left: 16px; }
+.sidebar-link.active { color: var(--cyan-bright); border-left-color: var(--cyan-bright); background: rgba(23,185,204,0.1); }
+.sidebar-link .sl-count { margin-left: auto; font-size: 9px; color: var(--text-muted); }
+.sidebar-game-thumb { width: 22px; height: 22px; object-fit: cover; border: 1px solid var(--border2); flex-shrink: 0; background: var(--surface2); }
+
+.guide-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+.gb-full        { color: var(--guide-full);        border-color: var(--guide-full);        background: rgba(96,165,250,0.1); }
+.gb-pct100      { color: var(--guide-pct100);      border-color: var(--guide-pct100);      background: rgba(245,200,66,0.1); }
+.gb-individual  { color: var(--guide-individual);  border-color: var(--guide-individual);  background: rgba(52,211,153,0.1); }
+.gb-collectible { color: var(--guide-collectible); border-color: var(--guide-collectible); background: rgba(248,113,113,0.1); }
+.gb-boss        { color: var(--guide-boss);        border-color: var(--guide-boss);        background: rgba(167,139,250,0.1); }
+.gb-tips        { color: var(--guide-tips);        border-color: var(--guide-tips);        background: rgba(251,146,60,0.1); }
+.gb-other       { color: var(--guide-other);       border-color: var(--guide-other);       background: rgba(148,163,184,0.1); }
+
+#home-banner {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-top: 4px solid var(--cyan);
+  box-shadow: var(--shadow-cyan), var(--shadow-soft);
+  padding: 26px 30px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+#home-banner::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(23,185,204,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+#home-banner h1 { font-size: 30px; color: var(--powder2); text-shadow: 3px 3px 0 var(--cyan-deep), 0 0 30px rgba(23,185,204,0.2); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 8px; }
+#home-banner p { color: var(--text-dim); font-size: 12px; line-height: 1.8; max-width: 560px; }
+#home-banner p strong { color: var(--accent); }
+#home-stats { display: flex; gap: 9px; margin-top: 14px; flex-wrap: wrap; }
+.stat-pill { background: var(--surface2); border: 1px solid var(--border2); border-bottom: 2px solid var(--cyan-dim); font-size: 10px; padding: 4px 12px; color: var(--cyan-bright); letter-spacing: 0.5px; }
+
+.section-heading { font-size: 9px; text-transform: uppercase; letter-spacing: 3px; color: var(--text-muted); border-bottom: 1px solid var(--border2); padding-bottom: 6px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+.section-heading a { font-size: 10px; color: var(--cyan); cursor: pointer; text-transform: none; letter-spacing: 0; }
+
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.game-card { background: var(--surface); border: 1px solid var(--border2); box-shadow: 4px 4px 0 rgba(23,185,204,0.1); cursor: pointer; transition: box-shadow 0.15s, transform 0.12s, border-color 0.15s; animation: fadeUp 0.3s ease both; overflow: hidden; }
+.game-card:hover { box-shadow: 6px 6px 0 var(--cyan-dim); transform: translate(-2px,-2px); border-color: var(--border3); }
+.game-card-img { width: 100%; height: 120px; object-fit: cover; display: block; background: var(--surface2); border-bottom: 2px solid var(--border2); }
+.game-card-body { padding: 10px 12px 12px; }
+.game-card-name { font-size: 12px; font-weight: bold; color: var(--powder2); margin-bottom: 5px; line-height: 1.35; }
+.game-card-meta { font-size: 10px; color: var(--text-muted); margin-bottom: 7px; }
+.game-card-guides { display: flex; gap: 5px; flex-wrap: wrap; }
+.guide-count-pill { font-size: 9px; padding: 2px 7px; background: var(--surface3); border: 1px solid var(--border2); color: var(--cyan-bright); white-space: nowrap; }
+
+#game-header { position: relative; background: var(--surface); border: 1px solid var(--border2); border-top: 4px solid var(--cyan); box-shadow: var(--shadow-cyan), var(--shadow-soft); overflow: hidden; margin-bottom: 18px; }
+.game-hero-img { width: 100%; height: 220px; object-fit: cover; display: block; filter: brightness(0.45) saturate(0.6); }
+.game-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(13,17,23,0.95) 0%, rgba(13,17,23,0.6) 50%, transparent 100%); display: flex; align-items: flex-end; padding: 20px 22px; gap: 16px; }
+.game-cover { width: 80px; height: 106px; object-fit: cover; border: 2px solid var(--cyan); box-shadow: 4px 4px 0 var(--cyan-deep); flex-shrink: 0; background: var(--surface2); }
+.game-hero-info { flex: 1; min-width: 0; }
+.game-hero-title { font-size: 22px; font-weight: bold; color: var(--powder2); text-shadow: 2px 2px 0 rgba(0,0,0,0.6); letter-spacing: 2px; text-transform: uppercase; line-height: 1.2; margin-bottom: 5px; }
+.game-hero-meta { font-size: 11px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.game-hero-meta span { display: flex; align-items: center; gap: 4px; }
+.game-desc-box { padding: 12px 22px; background: var(--surface2); border-bottom: 1px solid var(--border2); font-size: 12px; color: var(--text-dim); line-height: 1.7; }
+.game-genre-tags { display: flex; gap: 7px; flex-wrap: wrap; padding: 10px 22px; border-bottom: 1px solid var(--border); }
+.genre-tag { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--cyan); border: 1px solid var(--cyan-dim); background: rgba(23,185,204,0.05); padding: 2px 8px; }
+
+.guide-type-section { margin-bottom: 22px; }
+.guide-type-header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-left: 3px solid; background: var(--surface2); margin-bottom: 1px; font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+.guide-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: var(--surface); border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s, padding-left 0.1s; animation: fadeUp 0.2s ease both; }
+.guide-row:hover { background: var(--surface2); padding-left: 20px; }
+.guide-row-icon { font-size: 18px; flex-shrink: 0; }
+.guide-row-info { flex: 1; min-width: 0; }
+.guide-row-title { font-size: 13px; color: var(--powder2); font-weight: bold; margin-bottom: 3px; }
+.guide-row-subtitle { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+.guide-row-meta { font-size: 10px; color: var(--text-muted); text-align: right; white-space: nowrap; flex-shrink: 0; }
+.guide-add-btn { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: rgba(23,185,204,0.04); border: 1px dashed var(--border2); cursor: pointer; font-size: 11px; color: var(--text-muted); transition: color 0.15s, border-color 0.15s, background 0.15s; margin-top: 4px; }
+.guide-add-btn:hover { color: var(--cyan-bright); border-color: var(--cyan); background: rgba(23,185,204,0.08); }
+
+#guide-page { background: var(--surface); border: 1px solid var(--border2); border-top: 4px solid var(--cyan); box-shadow: var(--shadow-cyan), var(--shadow-soft); }
+#guide-titlebar { background: linear-gradient(135deg, var(--cyan-deep) 0%, #0a3d45 60%, #0d1f28 100%); border-bottom: 2px solid var(--cyan); padding: 14px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+#guide-titlebar h2 { font-size: 18px; color: var(--powder2); text-shadow: 2px 2px 0 rgba(0,0,0,0.4); letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.25; }
+#guide-meta { padding: 7px 20px; background: var(--surface2); border-bottom: 1px solid var(--border2); font-size: 10px; color: var(--text-dim); display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+#guide-body { padding: 22px 26px; font-size: 14px; line-height: 1.85; color: var(--text); min-height: 200px; word-wrap: break-word; overflow-wrap: break-word; }
+#guide-body h1 { font-size: 21px; color: var(--cyan-bright); border-bottom: 2px solid var(--cyan); padding-bottom: 5px; margin: 1.2em 0 0.5em; text-transform: uppercase; letter-spacing: 1.5px; }
+#guide-body h2 { font-size: 16px; color: var(--powder2); border-bottom: 1px solid var(--border2); padding-bottom: 4px; margin: 1.1em 0 0.45em; text-transform: uppercase; letter-spacing: 1px; }
+#guide-body h3 { font-size: 13px; color: var(--cyan); margin: 1em 0 0.4em; text-transform: uppercase; letter-spacing: 1px; }
+#guide-body p { margin: 0.65em 0; }
+#guide-body strong, #guide-body b { color: var(--powder2); font-weight: bold; }
+#guide-body em, #guide-body i { color: var(--powder); font-style: italic; }
+#guide-body u { text-decoration: underline; text-decoration-color: var(--cyan-bright); text-underline-offset: 2px; }
+#guide-body s, #guide-body strike { text-decoration: line-through; color: var(--text-dim); }
+#guide-body a { color: var(--cyan-bright); text-decoration: underline; text-underline-offset: 2px; }
+#guide-body a:hover { color: var(--powder2); }
+#guide-body hr { border: none; border-top: 2px solid var(--border2); margin: 1.8em 0; }
+#guide-body ul, #guide-body ol { padding-left: 1.5em; margin: 0.7em 0; }
+#guide-body li { margin: 0.3em 0; }
+#guide-body li::marker { color: var(--cyan); }
+#guide-body blockquote { border-left: 4px solid var(--cyan); padding: 10px 18px; margin: 1.2em 0; background: var(--surface2); color: var(--powder); font-style: italic; }
+#guide-body table { width: 100%; border-collapse: collapse; margin: 1.2em 0; font-size: 13px; border: 1px solid var(--border2); }
+#guide-body th { background: var(--cyan-deep); color: var(--cyan-bright); padding: 9px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--cyan); }
+#guide-body td { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+#guide-body tr:nth-child(even) td { background: rgba(23,185,204,0.04); }
+#guide-body tr:hover td { background: rgba(23,185,204,0.08); }
+#guide-body img { max-width: 100%; border: 2px solid var(--border3); box-shadow: 5px 5px 0 var(--cyan-deep); margin: 0.8em 0; display: block; }
+#guide-body code { background: var(--surface2); border: 1px solid var(--border2); padding: 2px 7px; font-family: monospace; font-size: 12px; color: var(--green); }
+#guide-body pre { background: var(--bg); border: 1px solid var(--border2); border-left: 3px solid var(--cyan-dim); padding: 14px 16px; overflow-x: auto; font-family: monospace; font-size: 12px; margin: 1.2em 0; color: var(--green); line-height: 1.6; }
+#guide-body div { max-width: 100%; }
+
+#guide-toc { background: var(--surface2); border: 1px solid var(--border2); border-left: 3px solid var(--cyan-dim); padding: 14px 18px; margin: 0 0 20px; font-size: 12px; }
+#guide-toc .toc-title { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--cyan); margin-bottom: 8px; }
+#guide-toc a { display: block; color: var(--powder); padding: 2px 0 2px 6px; text-decoration: none; border-left: 2px solid transparent; transition: color 0.1s, border-color 0.1s; }
+#guide-toc a:hover { color: var(--cyan-bright); border-left-color: var(--cyan); }
+#guide-toc .toc-h3 { padding-left: 20px; font-size: 11px; color: var(--text-dim); }
+
+#breadcrumb { font-size: 10px; color: var(--text-dim); padding: 8px 18px; background: var(--surface2); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.bc-sep { color: var(--text-muted); }
+.bc-link { color: var(--cyan); cursor: pointer; }
+.bc-link:hover { color: var(--cyan-bright); }
+.bc-current { color: var(--powder2); }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 500; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: var(--surface); border: 2px solid var(--cyan); box-shadow: 8px 8px 0 var(--cyan-deep); max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; }
+.modal-header { background: linear-gradient(90deg, var(--cyan-deep), rgba(9,79,92,0.4)); padding: 14px 20px; border-bottom: 2px solid var(--cyan); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.modal-header h2 { font-size: 13px; letter-spacing: 2px; color: var(--cyan-bright); text-transform: uppercase; }
+.modal-close { background: none; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; font-family: verdana; padding: 0 2px; }
+.modal-close:hover { color: var(--accent); }
+.modal-body { padding: 20px; flex: 1; overflow-y: auto; }
+.modal-footer { padding: 14px 20px; border-top: 1px solid var(--border2); display: flex; gap: 10px; justify-content: flex-end; flex-shrink: 0; }
+
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--cyan); margin-bottom: 6px; display: block; }
+.form-input, .form-select, .form-textarea { font-family: verdana, sans-serif; font-size: 12px; background: var(--bg); border: 1px solid var(--border2); border-bottom: 2px solid var(--cyan-dim); color: var(--text); padding: 8px 12px; width: 100%; outline: none; transition: border-color 0.2s; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--cyan); border-bottom-color: var(--cyan-bright); }
+.form-textarea { resize: vertical; min-height: 120px; font-size: 12px; line-height: 1.6; }
+.form-select option { background: var(--surface2); }
+
+.type-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 8px; }
+.type-option { border: 2px solid var(--border2); padding: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s; text-align: center; }
+.type-option:hover { border-color: var(--cyan); background: rgba(23,185,204,0.05); }
+.type-option.selected { border-color: var(--cyan-bright); background: rgba(23,185,204,0.12); }
+.type-option .to-icon { font-size: 20px; margin-bottom: 4px; }
+.type-option .to-label { font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+
+/* Toolbar — no inline onclick, built by JS */
+.editor-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border2); border-bottom: none; }
+.tb-btn { font-family: verdana, sans-serif; font-size: 11px; background: var(--surface3); border: 1px solid var(--border2); color: var(--text-dim); padding: 3px 8px; cursor: pointer; transition: color 0.1s, background 0.1s, border-color 0.1s; line-height: 1.4; }
+.tb-btn:hover { color: var(--cyan-bright); background: rgba(23,185,204,0.1); border-color: var(--cyan); }
+.tb-sep { width: 1px; background: var(--border2); margin: 2px 3px; align-self: stretch; }
+.editor-note { font-size: 10px; color: var(--text-muted); padding: 4px 10px 0; font-style: italic; }
+
+.game-search-result { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); margin-bottom: 6px; cursor: pointer; transition: background 0.1s, border-color 0.1s; background: var(--surface2); }
+.game-search-result:hover { background: var(--surface3); border-color: var(--cyan); }
+.gsr-img { width: 50px; height: 66px; object-fit: cover; border: 1px solid var(--border2); flex-shrink: 0; background: var(--surface3); }
+.gsr-info { flex: 1; }
+.gsr-name { font-size: 13px; font-weight: bold; color: var(--powder2); margin-bottom: 4px; }
+.gsr-meta { font-size: 10px; color: var(--text-muted); }
+.gsr-check { font-size: 18px; color: var(--cyan-bright); flex-shrink: 0; }
+
+.placeholder-msg { background: var(--surface); border: 1px solid var(--border2); border-top: 3px solid var(--cyan-dim); padding: 28px; text-align: center; color: var(--text-dim); font-size: 14px; line-height: 1.7; }
+.placeholder-msg a { color: var(--cyan-bright); cursor: pointer; }
+
+.cs-section { margin-bottom: 16px; }
+.cs-section h3 { font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--cyan); margin-bottom: 7px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+.cs-row { display: flex; gap: 10px; margin-bottom: 5px; font-size: 11px; align-items: baseline; flex-wrap: wrap; }
+.cs-code { background: var(--bg); border: 1px solid var(--border2); padding: 1px 6px; font-family: monospace; color: var(--green); font-size: 10px; white-space: nowrap; }
+.cs-desc { color: var(--text-dim); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.ripple { position: fixed; width: 12px; height: 12px; background: rgba(23,185,204,0.35); border-radius: 50%; transform: scale(0); animation: ripple-go 0.6s linear; pointer-events: none; z-index: 9999; }
+@keyframes ripple-go { to { transform: scale(16); opacity: 0; } }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--cyan-deep); }
+::-webkit-scrollbar-thumb:hover { background: var(--cyan-dim); }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border2); border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header id="site-header">
+  <div id="header-inner">
+    <div id="logo" onclick="showHome()">Guide<span>Wiki</span></div>
+    <div class="search-wrap">
+      <input id="search-input" type="text" placeholder="Search games or guides..."
+             autocomplete="off">
+      <div id="search-dropdown"></div>
+    </div>
+    <button class="header-btn btn-accent" id="btn-new-guide">+ New Guide</button>
+    <button class="header-btn btn-cyan" id="btn-cheatsheet" title="Markup Help" style="padding:8px 10px">📖</button>
+  </div>
+</header>
+
+<div id="main-layout">
+  <aside id="sidebar">
+    <div class="sidebar-block">
+      <div class="sidebar-title">Navigation</div>
+      <div class="sidebar-body">
+        <a class="sidebar-link" id="nav-home">🏠 Home</a>
+        <a class="sidebar-link" id="nav-all-games">🎮 All Games</a>
+        <a class="sidebar-link" id="nav-all-guides">📋 All Guides</a>
+        <a class="sidebar-link" id="nav-write">✏️ Write a Guide</a>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <div class="sidebar-title">Guide Types</div>
+      <div class="sidebar-body" id="type-sidebar"></div>
+    </div>
+    <div class="sidebar-block">
+      <div class="sidebar-title">Games with Guides</div>
+      <div class="sidebar-body" id="games-sidebar">
+        <span style="font-size:11px;color:var(--text-dim);padding:8px 12px;display:block">Loading...</span>
+      </div>
+    </div>
+  </aside>
+  <main id="content-area">
+    <div class="placeholder-msg">Loading...</div>
+  </main>
+</div>
+
+<!-- MODAL: Write/Edit Guide -->
+<div class="modal-overlay" id="guide-modal">
+  <div class="modal-box" style="max-width:780px">
+    <div class="modal-header">
+      <h2 id="guide-modal-title">Write a New Guide</h2>
+      <button class="modal-close" id="modal-close-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="step-game" class="form-group">
+        <label class="form-label">1. Choose a Game</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input class="form-input" id="game-search-modal" placeholder="Search RAWG for a game..." style="flex:1">
+          <div class="spinner" id="rawg-spinner" style="display:none;margin:auto 0"></div>
+        </div>
+        <div id="game-search-results" style="max-height:200px;overflow-y:auto"></div>
+        <div id="selected-game-display" style="display:none;margin-top:8px;padding:10px 12px;background:var(--surface2);border:1px solid var(--cyan);border-left:3px solid var(--cyan-bright);font-size:12px;color:var(--powder2)">
+          ✓ Selected: <strong id="selected-game-name"></strong>
+          <span id="change-game-btn" style="color:var(--text-muted);margin-left:8px;font-size:10px;cursor:pointer">change</span>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border2);margin:16px 0">
+
+      <div class="form-group">
+        <label class="form-label">2. Guide Type</label>
+        <div class="type-picker" id="guide-type-picker">
+          <div class="type-option selected" data-type="full">
+            <div class="to-icon">📖</div><div class="to-label" style="color:var(--guide-full)">Full Game</div>
+          </div>
+          <div class="type-option" data-type="pct100">
+            <div class="to-icon">🏆</div><div class="to-label" style="color:var(--guide-pct100)">100% / Platinum</div>
+          </div>
+          <div class="type-option" data-type="individual">
+            <div class="to-icon">🎯</div><div class="to-label" style="color:var(--guide-individual)">Individual</div>
+          </div>
+          <div class="type-option" data-type="collectible">
+            <div class="to-icon">💎</div><div class="to-label" style="color:var(--guide-collectible)">Collectibles</div>
+          </div>
+          <div class="type-option" data-type="boss">
+            <div class="to-icon">👹</div><div class="to-label" style="color:var(--guide-boss)">Boss Fights</div>
+          </div>
+          <div class="type-option" data-type="tips">
+            <div class="to-icon">💡</div><div class="to-label" style="color:var(--guide-tips)">Tips &amp; Tricks</div>
+          </div>
+          <div class="type-option" data-type="other">
+            <div class="to-icon">📄</div><div class="to-label" style="color:var(--guide-other)">Other</div>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border2);margin:16px 0">
+
+      <div class="form-group">
+        <label class="form-label">3. Guide Title</label>
+        <input class="form-input" id="guide-title-input" placeholder="e.g. 'Complete 100% Walkthrough', 'All Chest Locations', 'Final Boss Guide'">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Summary <span style="color:var(--text-muted);font-size:9px;text-transform:none;letter-spacing:0">(1–2 sentences shown in listings)</span></label>
+        <input class="form-input" id="guide-summary-input" placeholder="Brief description of what this guide covers...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Guide Content</label>
+        <!-- Toolbar built entirely by JS to avoid HTML attribute escaping issues -->
+        <div class="editor-toolbar" id="editor-toolbar"></div>
+        <div class="editor-note">Paste or type HTML. Bold, italic, divs, inline styles all preserved.</div>
+        <textarea class="form-textarea" id="guide-content-input" style="min-height:280px;border-top:none;font-family:monospace;font-size:12px" placeholder="Write your guide content here. Supports HTML: &lt;h2&gt;, &lt;ul&gt;, &lt;img src=&quot;...&quot;&gt;, &lt;div style=&quot;...&quot;&gt;, etc."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Author Name <span style="color:var(--text-muted);font-size:9px;text-transform:none;letter-spacing:0">(optional)</span></label>
+        <input class="form-input" id="guide-author-input" placeholder="Your name or handle">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="header-btn btn-cyan" id="modal-cancel-btn" style="border-bottom:3px solid var(--cyan-deep)">Cancel</button>
+      <button class="header-btn btn-accent" id="modal-save-btn">💾 Save Guide</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Cheatsheet -->
+<div class="modal-overlay" id="cheatsheet-modal">
+  <div class="modal-box" style="max-width:620px">
+    <div class="modal-header">
+      <h2>📖 HTML Guide Markup</h2>
+      <button class="modal-close" id="cheatsheet-close-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cs-section">
+        <h3>Text Formatting</h3>
+        <div class="cs-row"><span class="cs-code">&lt;strong&gt;text&lt;/strong&gt;</span><span class="cs-desc">→ <strong>bold</strong></span></div>
+        <div class="cs-row"><span class="cs-code">&lt;em&gt;text&lt;/em&gt;</span><span class="cs-desc">→ <em>italic</em></span></div>
+        <div class="cs-row"><span class="cs-code">&lt;u&gt;text&lt;/u&gt;</span><span class="cs-desc">→ <u>underline</u></span></div>
+        <div class="cs-row"><span class="cs-code">&lt;s&gt;text&lt;/s&gt;</span><span class="cs-desc">→ <s>strikethrough</s></span></div>
+        <div class="cs-row"><span class="cs-code">&lt;span style="color:#f5c842"&gt;text&lt;/span&gt;</span><span class="cs-desc">→ colored text</span></div>
+      </div>
+      <div class="cs-section">
+        <h3>Structure</h3>
+        <div class="cs-row"><span class="cs-code">&lt;h1&gt;, &lt;h2&gt;, &lt;h3&gt;</span><span class="cs-desc">Section headings</span></div>
+        <div class="cs-row"><span class="cs-code">&lt;p&gt;text&lt;/p&gt;</span><span class="cs-desc">Paragraph</span></div>
+        <div class="cs-row"><span class="cs-code">&lt;hr&gt;</span><span class="cs-desc">Horizontal divider</span></div>
+      </div>
+      <div class="cs-section">
+        <h3>Lists &amp; Tables</h3>
+        <div class="cs-row"><span class="cs-code">&lt;ul&gt;&lt;li&gt;item&lt;/li&gt;&lt;/ul&gt;</span><span class="cs-desc">Bullet list</span></div>
+        <div class="cs-row"><span class="cs-code">&lt;ol&gt;&lt;li&gt;item&lt;/li&gt;&lt;/ol&gt;</span><span class="cs-desc">Numbered list</span></div>
+        <div class="cs-row"><span class="cs-code">&lt;table&gt;&lt;tr&gt;&lt;th&gt;H&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;C&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</span><span class="cs-desc">Table</span></div>
+      </div>
+      <div class="cs-section">
+        <h3>Media &amp; Custom Layouts</h3>
+        <div class="cs-row"><span class="cs-code">&lt;img src="URL" alt="desc"&gt;</span><span class="cs-desc">Embed image</span></div>
+        <div class="cs-row"><span class="cs-code">&lt;a href="URL"&gt;link text&lt;/a&gt;</span><span class="cs-desc">External link</span></div>
+        <div class="cs-row"><span class="cs-code">&lt;div style="background:#1e2535;padding:12px"&gt;...&lt;/div&gt;</span><span class="cs-desc">Custom styled box</span></div>
+        <div class="cs-row"><span class="cs-code">&lt;blockquote&gt;text&lt;/blockquote&gt;</span><span class="cs-desc">Quote block</span></div>
+      </div>
+      <div class="cs-section">
+        <h3>Callout Shortcuts</h3>
+        <div class="cs-row"><span class="cs-code">&lt;span style="color:#f5c842;font-weight:bold"&gt;TIP:&lt;/span&gt;</span><span class="cs-desc">Gold tip callout</span></div>
+        <div class="cs-row"><span class="cs-code">&lt;span style="color:#f87171;font-weight:bold"&gt;WARNING:&lt;/span&gt;</span><span class="cs-desc">Red warning callout</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  CONFIG
+// ============================================================
+const SHEET_ID   = "1wDCD0alTIzO5cdEU3AAUxGLO-1_OGkp5AahdEFHPtPo";
+const TAB_NAME   = "Form%20Responses%201";
+const FORM_BASE  = "https://docs.google.com/forms/d/e/1FAIpQLSe_FtzOzHzn3XZmyVkBd-uGABx1hHgku7bxgbtQcD-mErx5_Q/viewform";
+
+const ENTRY_GAME_NAME    = "entry.1617756747";
+const ENTRY_GAME_SLUG    = "entry.986184256";
+const ENTRY_GAME_IMG     = "entry.137718673";
+const ENTRY_GAME_COVER   = "entry.110789068";
+const ENTRY_GAME_YEAR    = "entry.2063291182";
+const ENTRY_GAME_RATING  = "entry.612419741";
+const ENTRY_GAME_GENRES  = "entry.51441130";
+const ENTRY_GAME_DESC    = "entry.256911347";
+const ENTRY_GUIDE_TYPE   = "entry.1106346264";
+const ENTRY_GUIDE_TITLE  = "entry.1806598460";
+const ENTRY_SUMMARY      = "entry.473802938";
+const ENTRY_CONTENT      = "entry.374414712";
+const ENTRY_AUTHOR       = "entry.1720702667";
+
+const RAWG_KEY  = "ed9e086e06ed461aa3800f2831757fcc";
+const SHEET_URL = `https://opensheet.elk.sh/${SHEET_ID}/${TAB_NAME}`;
+const RAWG_BASE = `https://api.rawg.io/api`;
+
+const GUIDE_TYPES = {
+  full:        { label: 'Full Game',       icon: '📖', color: 'var(--guide-full)',        cls: 'gb-full' },
+  pct100:      { label: '100% / Platinum', icon: '🏆', color: 'var(--guide-pct100)',      cls: 'gb-pct100' },
+  individual:  { label: 'Individual',      icon: '🎯', color: 'var(--guide-individual)',  cls: 'gb-individual' },
+  collectible: { label: 'Collectibles',    icon: '💎', color: 'var(--guide-collectible)', cls: 'gb-collectible' },
+  boss:        { label: 'Boss Fights',     icon: '👹', color: 'var(--guide-boss)',        cls: 'gb-boss' },
+  tips:        { label: 'Tips & Tricks',   icon: '💡', color: 'var(--guide-tips)',        cls: 'gb-tips' },
+  other:       { label: 'Other',           icon: '📄', color: 'var(--guide-other)',       cls: 'gb-other' },
+};
+
+// ── STATE ────────────────────────────────────────────────────
+let allGuides        = [];
+let allGames         = {};
+let selectedRawgGame = null;
+let selectedGuideType = 'full';
+let globalSearchTimer = null;
+let rawgModalTimer    = null;
+
+// ── BUILD TOOLBAR IN JS (avoids HTML attribute quote-escaping bugs) ──
+function buildToolbar() {
+  const bar = document.getElementById('editor-toolbar');
+  bar.innerHTML = '';
+
+  function btn(label, title, action) {
+    const b = document.createElement('button');
+    b.className = 'tb-btn';
+    b.innerHTML = label;
+    b.title = title;
+    b.type = 'button';
+    b.addEventListener('click', action);
+    bar.appendChild(b);
+  }
+  function sep() {
+    const d = document.createElement('div');
+    d.className = 'tb-sep';
+    bar.appendChild(d);
+  }
+
+  btn('<b>B</b>',  'Bold',        () => tbWrapTag('strong'));
+  btn('<i>I</i>',  'Italic',      () => tbWrapTag('em'));
+  btn('<u>U</u>',  'Underline',   () => tbWrapTag('u'));
+  btn('<s>S</s>',  'Strikethrough', () => tbWrapTag('s'));
+  sep();
+  btn('H1', 'Heading 1',  () => tbWrapTag('h1'));
+  btn('H2', 'Heading 2',  () => tbWrapTag('h2'));
+  btn('H3', 'Heading 3',  () => tbWrapTag('h3'));
+  sep();
+  btn('• List',  'Bullet list',    () => tbInsert('<ul>\n  <li></li>\n  <li></li>\n</ul>'));
+  btn('# List',  'Numbered list',  () => tbInsert('<ol>\n  <li></li>\n  <li></li>\n</ol>'));
+  btn('Table',   'Table',          () => tbInsert('<table>\n  <tr><th>Header</th><th>Header</th></tr>\n  <tr><td>Cell</td><td>Cell</td></tr>\n</table>'));
+  sep();
+  btn('❝',       'Block quote',    () => tbInsert('<blockquote></blockquote>'));
+  btn('—',       'Divider',        () => tbInsert('<hr>'));
+  btn('🖼',      'Image',          () => tbInsert('<img src="" alt="">'));
+  btn('🔗',      'Link',           () => tbInsert('<a href=""></a>'));
+  sep();
+  btn('&lt;div&gt;', 'Custom div', () => tbInsert('<div style="">\n\n</div>'));
+  btn('💡 Tip',  'Tip callout',    () => tbInsert('<span style="color:#f5c842;font-weight:bold">TIP: </span>'));
+  btn('⚠️ Warn', 'Warning callout',() => tbInsert('<span style="color:#f87171;font-weight:bold">WARNING: </span>'));
+}
+
+function tbWrapTag(tag) {
+  const ta    = document.getElementById('guide-content-input');
+  const start = ta.selectionStart;
+  const end   = ta.selectionEnd;
+  const sel   = ta.value.slice(start, end) || 'text';
+  const replacement = `<${tag}>${sel}</${tag}>`;
+  ta.value = ta.value.slice(0, start) + replacement + ta.value.slice(end);
+  ta.focus();
+  ta.setSelectionRange(start + tag.length + 2, start + tag.length + 2 + sel.length);
+}
+
+function tbInsert(snippet) {
+  const ta  = document.getElementById('guide-content-input');
+  const pos = ta.selectionStart;
+  ta.value  = ta.value.slice(0, pos) + '\n' + snippet + '\n' + ta.value.slice(pos);
+  ta.focus();
+  ta.setSelectionRange(pos + 1, pos + 1 + snippet.length);
+}
+
+// ── FETCH ────────────────────────────────────────────────────
+async function fetchData() {
+  try {
+    const res  = await fetch(SHEET_URL);
+    const rows = await res.json();
+    allGuides = [];
+    allGames  = {};
+
+    // ── BUG FIX: deduplicate by gameSlug+guideTitle, keep only latest row ──
+    // We iterate forwards so the last matching row wins (newest submission).
+    const guideMap = {}; // key: slug|title → row
+
+    rows.forEach(row => {
+      const gameName   = (row['Game Name']        || '').trim();
+      const gameSlug   = (row['Game Slug']        || '').trim();
+      const gameImg    = (row['Game Image URL']   || '').trim();
+      const gameCover  = (row['Game Cover URL']   || '').trim();
+      const gameYear   = (row['Game Year']        || '').trim();
+      const gameRating = (row['Game Rating']      || '').trim();
+      const gameGenres = (row['Game Genres']      || '').trim();
+      const gameDesc   = (row['Game Description'] || '').trim();
+      const guideType  = (row['Guide Type']       || 'other').trim().toLowerCase();
+      const guideTitle = (row['Guide Title']      || '').trim();
+      const summary    = (row['Summary']          || '').trim();
+      const content    = (row['Content']          || '').trim();
+      const author     = (row['Author']           || 'Anonymous').trim();
+      const timestamp  = (row['Timestamp']        || '');
+
+      if (!gameName || !guideTitle) return;
+
+      const dedupeKey = gameSlug + '|' + guideTitle.toLowerCase();
+      guideMap[dedupeKey] = { gameName, gameSlug, gameImg, gameCover, gameYear, gameRating, gameGenres, gameDesc, guideType, guideTitle, summary, content, author, timestamp };
+    });
+
+    Object.values(guideMap).forEach((g, idx) => {
+      if (!allGames[g.gameSlug]) {
+        allGames[g.gameSlug] = { name: g.gameName, slug: g.gameSlug, img: g.gameImg, cover: g.gameCover, year: g.gameYear, rating: g.gameRating, genres: g.gameGenres, description: g.gameDesc };
+      }
+      allGuides.push({ ...g, idx });
+    });
+
+    buildSidebar();
+    readHash(decodeURIComponent(location.hash.replace('#', '')));
+  } catch(e) {
+    document.getElementById('content-area').innerHTML =
+      `<div class="placeholder-msg">⚠️ Could not load data.<br><br>Check that your Sheet is public and SHEET_ID is correct.<br><small>${e}</small></div>`;
+  }
+}
+
+// ── SIDEBAR ──────────────────────────────────────────────────
+function buildSidebar() {
+  const typeCounts = {};
+  allGuides.forEach(g => { typeCounts[g.guideType] = (typeCounts[g.guideType]||0)+1; });
+  const typeSB = document.getElementById('type-sidebar');
+  const typeEntries = Object.entries(GUIDE_TYPES).filter(([t]) => typeCounts[t]);
+  typeSB.innerHTML = typeEntries.length
+    ? typeEntries.map(([t, info]) => `
+        <a class="sidebar-link" data-action="type" data-type="${t}">
+          <span>${info.icon}</span>
+          <span style="flex:1">${info.label}</span>
+          <span class="sl-count">${typeCounts[t]||0}</span>
+        </a>`).join('')
+    : '<span style="font-size:11px;color:var(--text-dim);padding:8px 12px;display:block">No guides yet</span>';
+
+  const gamesSB  = document.getElementById('games-sidebar');
+  const gameList = Object.values(allGames).sort((a,b) => a.name.localeCompare(b.name));
+  gamesSB.innerHTML = gameList.length
+    ? gameList.map(g => {
+        const cnt = allGuides.filter(gd => gd.gameSlug === g.slug).length;
+        return `<a class="sidebar-link" data-action="game" data-slug="${escAttr(g.slug)}">
+          ${g.cover ? `<img class="sidebar-game-thumb" src="${escAttr(g.cover)}" alt="" onerror="this.style.display='none'">` : '<span style="width:22px;height:22px;background:var(--surface2);display:inline-block;flex-shrink:0;border:1px solid var(--border2)"></span>'}
+          <span style="flex:1;line-height:1.3">${escHtml(g.name)}</span>
+          <span class="sl-count">${cnt}</span>
+        </a>`;
+      }).join('')
+    : '<span style="font-size:11px;color:var(--text-dim);padding:8px 12px;display:block">No games yet</span>';
+}
+
+// ── HOME ─────────────────────────────────────────────────────
+function showHome() {
+  updateHash('');
+  const games      = Object.values(allGames);
+  const typeCounts = {};
+  allGuides.forEach(g => { typeCounts[g.guideType] = (typeCounts[g.guideType]||0)+1; });
+  const recent = [...allGuides].reverse().slice(0, 6);
+
+  document.getElementById('content-area').innerHTML = `
+    <div id="home-banner" style="animation:fadeUp 0.3s ease both">
+      <h1>Game Guides</h1>
+      <p>Community-written walkthroughs, 100% guides, collectible maps, boss strategies and more.
+         Hit <strong>+ New Guide</strong> to contribute. Search any game to add a guide for it.</p>
+      <div id="home-stats">
+        <span class="stat-pill">🎮 ${games.length} game${games.length!==1?'s':''}</span>
+        <span class="stat-pill">📋 ${allGuides.length} guide${allGuides.length!==1?'s':''}</span>
+        ${Object.entries(typeCounts).map(([t,c]) => `<span class="stat-pill">${GUIDE_TYPES[t]?.icon||'📄'} ${c} ${GUIDE_TYPES[t]?.label||t}</span>`).join('')}
+      </div>
+    </div>
+
+    ${games.length ? `
+      <div class="section-heading">
+        <span>Games with Guides</span>
+        ${games.length > 8 ? `<a data-action="all-games">see all ${games.length} →</a>` : ''}
+      </div>
+      <div class="games-grid">
+        ${games.slice(0, 8).map(g => gameCard(g)).join('')}
+      </div>
+    ` : `<div class="placeholder-msg" style="animation:fadeUp 0.3s ease both">
+        No guides yet. <a data-action="write">Write the first one!</a></div>`}
+
+    ${recent.length ? `
+      <div class="section-heading"><span>Recently Added Guides</span></div>
+      ${recent.map(g => guideRow(g, true)).join('')}
+    ` : ''}`;
+}
+
+function gameCard(g) {
+  const guides  = allGuides.filter(gd => gd.gameSlug === g.slug);
+  const typeCts = {};
+  guides.forEach(gd => { typeCts[gd.guideType] = (typeCts[gd.guideType]||0)+1; });
+  return `
+    <div class="game-card" data-action="game" data-slug="${escAttr(g.slug)}">
+      ${g.img
+        ? `<img class="game-card-img" src="${escAttr(g.img)}" alt="" onerror="this.style.display='none'">`
+        : '<div class="game-card-img" style="background:var(--surface2)"></div>'}
+      <div class="game-card-body">
+        <div class="game-card-name">${escHtml(g.name)}</div>
+        <div class="game-card-meta">${g.year||''}${g.year && g.rating ? ' · ' : ''}${g.rating ? '⭐ '+parseFloat(g.rating).toFixed(1) : ''}</div>
+        <div class="game-card-guides">
+          ${Object.entries(typeCts).map(([t,c]) => `<span class="guide-count-pill">${GUIDE_TYPES[t]?.icon||'📄'} ${c} ${GUIDE_TYPES[t]?.label||t}</span>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── GAME PAGE ─────────────────────────────────────────────────
+function showGame(slug) {
+  const game   = allGames[slug];
+  const guides = allGuides.filter(g => g.gameSlug === slug);
+  if (!game) { showHome(); return; }
+  updateHash('game:' + slug);
+
+  const grouped   = {};
+  guides.forEach(g => { if (!grouped[g.guideType]) grouped[g.guideType]=[]; grouped[g.guideType].push(g); });
+  const genreTags = game.genres ? game.genres.split(',').map(s=>s.trim()).filter(Boolean) : [];
+
+  document.getElementById('content-area').innerHTML = `
+    <div id="breadcrumb">
+      <span class="bc-link" data-action="home">🏠 Home</span>
+      <span class="bc-sep">›</span>
+      <span class="bc-current">${escHtml(game.name)}</span>
+    </div>
+    <div id="game-header" style="animation:fadeUp 0.3s ease both">
+      ${game.img
+        ? `<img class="game-hero-img" src="${escAttr(game.img)}" alt="" onerror="this.style.display='none'">`
+        : '<div class="game-hero-img" style="background:var(--surface2);height:200px"></div>'}
+      <div class="game-hero-overlay">
+        ${game.cover ? `<img class="game-cover" src="${escAttr(game.cover)}" alt="" onerror="this.style.display='none'">` : ''}
+        <div class="game-hero-info">
+          <div class="game-hero-title">${escHtml(game.name)}</div>
+          <div class="game-hero-meta">
+            ${game.year   ? `<span>📅 ${escHtml(game.year)}</span>` : ''}
+            ${game.rating ? `<span>⭐ ${parseFloat(game.rating).toFixed(1)} / 5</span>` : ''}
+            <span>📋 ${guides.length} guide${guides.length!==1?'s':''}</span>
+          </div>
+          <button class="header-btn btn-accent" style="font-size:10px;padding:6px 13px" data-action="write-for" data-slug="${escAttr(slug)}">+ Write Guide for This Game</button>
+        </div>
+      </div>
+      ${game.description ? `<div class="game-desc-box">${escHtml(truncate(game.description, 300))}</div>` : ''}
+      ${genreTags.length ? `<div class="game-genre-tags">${genreTags.map(g=>`<span class="genre-tag">${escHtml(g)}</span>`).join('')}</div>` : ''}
+    </div>
+
+    ${guides.length === 0 ? `
+      <div class="placeholder-msg">No guides for this game yet. <a data-action="write-for" data-slug="${escAttr(slug)}">Write the first one!</a></div>
+    ` : Object.entries(GUIDE_TYPES).filter(([t]) => grouped[t]).map(([t, info]) => `
+      <div class="guide-type-section" style="animation:fadeUp 0.25s ease both">
+        <div class="guide-type-header" style="border-left-color:${info.color};color:${info.color}">
+          <span>${info.icon}</span>
+          <span>${info.label} Guides</span>
+          <span style="margin-left:auto;font-size:9px;color:var(--text-muted)">${grouped[t].length}</span>
+        </div>
+        ${grouped[t].map(g => guideRow(g, false)).join('')}
+      </div>
+    `).join('')}
+
+    <div class="guide-add-btn" data-action="write-for" data-slug="${escAttr(slug)}">
+      <span>+</span> <span>Add another guide for ${escHtml(game.name)}</span>
+    </div>`;
+}
+
+function guideRow(g, showGameName) {
+  const info    = GUIDE_TYPES[g.guideType] || GUIDE_TYPES['other'];
+  const dateStr = g.timestamp ? new Date(g.timestamp).toLocaleDateString() : '';
+  return `
+    <div class="guide-row" data-action="guide" data-idx="${g.idx}">
+      <div class="guide-row-icon">${info.icon}</div>
+      <div class="guide-row-info">
+        <div class="guide-row-title">${escHtml(g.guideTitle)}
+          ${showGameName ? `<span style="font-size:10px;font-weight:normal;color:var(--text-muted);margin-left:6px">— ${escHtml(g.gameName)}</span>` : ''}
+        </div>
+        <div class="guide-row-subtitle">${g.summary ? escHtml(truncate(g.summary, 120)) : '&nbsp;'}</div>
+      </div>
+      <div class="guide-row-meta">
+        <span class="guide-badge ${info.cls}">${info.label}</span>
+        <div style="margin-top:4px">${dateStr}</div>
+        <div style="margin-top:2px;color:var(--text-muted)">by ${escHtml(g.author)}</div>
+      </div>
+    </div>`;
+}
+
+// ── GUIDE PAGE ────────────────────────────────────────────────
+function showGuide(idx) {
+  const guide = allGuides.find(g => g.idx === idx);
+  if (!guide) return;
+  updateHash('guide:' + idx);
+
+  const info    = GUIDE_TYPES[guide.guideType] || GUIDE_TYPES['other'];
+  const dateStr = guide.timestamp ? new Date(guide.timestamp).toLocaleDateString() : '';
+
+  // ── BUG FIX: sanitize first, then build TOC from the sanitized HTML ──
+  // buildTOC returns { tocHTML, bodyHTML } so there's no double-render.
+  const safe            = sanitizeHTML(guide.content);
+  const { tocHTML, bodyHTML } = buildTOC(safe);
+
+  document.getElementById('content-area').innerHTML = `
+    <div id="guide-page" style="animation:fadeUp 0.25s ease both">
+      <div id="breadcrumb">
+        <span class="bc-link" data-action="home">🏠 Home</span>
+        <span class="bc-sep">›</span>
+        <span class="bc-link" data-action="game" data-slug="${escAttr(guide.gameSlug)}">${escHtml(guide.gameName)}</span>
+        <span class="bc-sep">›</span>
+        <span class="bc-current">${escHtml(guide.guideTitle)}</span>
+      </div>
+      <div id="guide-titlebar">
+        <div>
+          <div style="margin-bottom:6px">
+            <span class="guide-badge ${info.cls}">${info.icon} ${info.label}</span>
+          </div>
+          <h2>${escHtml(guide.guideTitle)}</h2>
+          ${guide.summary ? `<p style="font-size:12px;color:var(--text-dim);margin-top:6px;font-weight:normal">${escHtml(guide.summary)}</p>` : ''}
+        </div>
+        <button class="header-btn btn-accent" style="font-size:10px;padding:6px 13px" data-action="edit" data-idx="${idx}">✏️ Edit</button>
+      </div>
+      <div id="guide-meta">
+        <span>🎮 <span class="bc-link" data-action="game" data-slug="${escAttr(guide.gameSlug)}">${escHtml(guide.gameName)}</span></span>
+        ${guide.author ? `<span>✍️ ${escHtml(guide.author)}</span>` : ''}
+        ${dateStr       ? `<span>🕒 ${dateStr}</span>`              : ''}
+      </div>
+      <div id="guide-body">
+        ${tocHTML}
+        ${bodyHTML || '<p style="color:var(--text-dim);font-style:italic">No content yet.</p>'}
+      </div>
+    </div>`;
+}
+
+// ── BUG FIX: TOC returns separate tocHTML + bodyHTML, no duplication ──
+function buildTOC(html) {
+  const tmp  = document.createElement('div');
+  tmp.innerHTML = html;
+  const hdrs = tmp.querySelectorAll('h1,h2,h3');
+
+  if (hdrs.length < 3) {
+    return { tocHTML: '', bodyHTML: tmp.innerHTML };
+  }
+
+  let items = '';
+  hdrs.forEach((h, i) => {
+    const id  = 'toc-' + i;
+    h.id = id;
+    const cls = 'toc-' + h.tagName.toLowerCase();
+    items += `<a href="#${id}" class="${cls}" data-toc-id="${id}">${escHtml(h.textContent)}</a>`;
+  });
+
+  const tocHTML  = `<div id="guide-toc"><div class="toc-title">📋 Table of Contents</div>${items}</div>`;
+  const bodyHTML = tmp.innerHTML; // headings now have IDs injected
+
+  return { tocHTML, bodyHTML };
+}
+
+// ── ALL GAMES / ALL GUIDES ────────────────────────────────────
+function showAllGames() {
+  updateHash('all-games');
+  const games = Object.values(allGames).sort((a,b) => a.name.localeCompare(b.name));
+  document.getElementById('content-area').innerHTML = `
+    <div class="section-heading"><span>All Games (${games.length})</span></div>
+    <div class="games-grid">
+      ${games.length ? games.map(g => gameCard(g)).join('') : '<div class="placeholder-msg">No games yet.</div>'}
+    </div>`;
+}
+
+function showByType(type) {
+  updateHash('type:' + type);
+  const info   = GUIDE_TYPES[type] || GUIDE_TYPES['other'];
+  const guides = allGuides.filter(g => (g.guideType||'other') === type);
+  document.getElementById('content-area').innerHTML = `
+    <div class="section-heading"><span>${info.icon} ${info.label} Guides (${guides.length})</span></div>
+    ${guides.length ? guides.map(g => guideRow(g, true)).join('') : '<div class="placeholder-msg">No guides of this type yet.</div>'}`;
+}
+
+function showAllGuides() {
+  updateHash('all-guides');
+  document.getElementById('content-area').innerHTML = `
+    <div class="section-heading"><span>All Guides (${allGuides.length})</span></div>
+    ${allGuides.length ? [...allGuides].reverse().map(g => guideRow(g, true)).join('') : '<div class="placeholder-msg">No guides yet.</div>'}`;
+}
+
+// ── SEARCH ────────────────────────────────────────────────────
+function handleSearch(val) {
+  const dd = document.getElementById('search-dropdown');
+  const q  = val.trim().toLowerCase();
+  if (!q) { dd.style.display = 'none'; return; }
+
+  const matchGames  = Object.values(allGames).filter(g => g.name.toLowerCase().includes(q));
+  const matchGuides = allGuides.filter(g =>
+    g.guideTitle.toLowerCase().includes(q) ||
+    g.gameName.toLowerCase().includes(q) ||
+    (g.summary||'').toLowerCase().includes(q));
+
+  let html = '';
+  if (matchGames.length) {
+    html += `<div class="sd-section-label">🎮 Games in Wiki</div>`;
+    html += matchGames.slice(0, 4).map(g => `
+      <div class="sd-item" data-action="game" data-slug="${escAttr(g.slug)}">
+        ${g.cover ? `<img src="${escAttr(g.cover)}" alt="" onerror="this.style.display='none'">` : '<div style="width:36px;height:36px;background:var(--surface3);border:1px solid var(--border2);flex-shrink:0"></div>'}
+        <div class="sd-item-info">
+          <div class="sd-item-name">${escHtml(g.name)}</div>
+          <div class="sd-item-meta">${allGuides.filter(gd=>gd.gameSlug===g.slug).length} guide(s)</div>
+        </div>
+      </div>`).join('');
+  }
+  if (matchGuides.length) {
+    html += `<div class="sd-section-label">📋 Guides</div>`;
+    html += matchGuides.slice(0, 5).map(g => {
+      const info = GUIDE_TYPES[g.guideType]||GUIDE_TYPES['other'];
+      return `<div class="sd-item" data-action="guide" data-idx="${g.idx}">
+        <span style="font-size:18px;flex-shrink:0">${info.icon}</span>
+        <div class="sd-item-info">
+          <div class="sd-item-name">${escHtml(g.guideTitle)}</div>
+          <div class="sd-item-meta">${escHtml(g.gameName)}</div>
+        </div>
+        <span class="sd-item-badge ${info.cls}">${info.label}</span>
+      </div>`;
+    }).join('');
+  }
+
+  clearTimeout(globalSearchTimer);
+  globalSearchTimer = setTimeout(async () => {
+    const rawgItems = await searchRawg(q, 4);
+    const newGames  = rawgItems.filter(r => !allGames[r.slug]);
+    if (!newGames.length) return;
+    const el = document.getElementById('search-dropdown');
+    if (!el || el.style.display === 'none') return;
+    el.innerHTML += `<div class="sd-section-label">🔍 Add New Game</div>` +
+      newGames.map(r => `
+        <div class="sd-item" data-action="rawg-new" data-rawg="${escAttr(JSON.stringify(r))}">
+          ${r.background_image ? `<img src="${escAttr(r.background_image)}" alt="" onerror="this.style.display='none'">` : '<div style="width:36px;height:36px;background:var(--surface3);border:1px solid var(--border2);flex-shrink:0"></div>'}
+          <div class="sd-item-info">
+            <div class="sd-item-name">${escHtml(r.name)}</div>
+            <div class="sd-item-meta">${r.released ? r.released.slice(0,4) : ''} — Write first guide</div>
+          </div>
+          <span class="sd-item-badge" style="color:var(--accent);border-color:var(--accent);background:rgba(248,131,121,0.1)">NEW</span>
+        </div>`).join('');
+  }, 400);
+
+  if (!html) html = `<div class="sd-loading"><span class="spinner"></span> Searching RAWG...</div>`;
+  dd.innerHTML = html;
+  dd.style.display = 'block';
+}
+
+// ── RAWG API ──────────────────────────────────────────────────
+async function searchRawg(q, count=8) {
+  if (!RAWG_KEY || RAWG_KEY === 'YOUR_RAWG_API_KEY') return [];
+  try {
+    const res  = await fetch(`${RAWG_BASE}/games?key=${RAWG_KEY}&search=${encodeURIComponent(q)}&page_size=${count}`);
+    const data = await res.json();
+    return data.results || [];
+  } catch { return []; }
+}
+
+// ── MODAL ────────────────────────────────────────────────────
+function openNewGuideModal(prefilledSlug, prefilledRawg) {
+  document.getElementById('guide-modal-title').textContent = 'Write a New Guide';
+  document.getElementById('guide-title-input').value   = '';
+  document.getElementById('guide-summary-input').value = '';
+  document.getElementById('guide-content-input').value = '';
+  document.getElementById('guide-author-input').value  = '';
+  clearGameSelection();
+  document.querySelectorAll('.type-option').forEach(el => el.classList.remove('selected'));
+  document.querySelector('.type-option[data-type="full"]').classList.add('selected');
+  selectedGuideType = 'full';
+
+  if (prefilledSlug && allGames[prefilledSlug]) {
+    const g = allGames[prefilledSlug];
+    selectRawgGame({ name: g.name, slug: g.slug, background_image: g.img, released: g.year ? g.year+'-01-01' : '', rating: g.rating, genres: (g.genres||'').split(',').map(s=>({name:s.trim()})), description: g.description||'' });
+  } else if (prefilledRawg) {
+    selectRawgGame(prefilledRawg);
+  }
+  document.getElementById('guide-modal').classList.add('open');
+}
+
+// ── BUG FIX: Edit pre-fills the form with existing content.
+//    On submit it opens the Google Form pre-filled.
+//    The deduplication in fetchData() means the new row replaces the old one
+//    (same slug + title key), so it behaves like an in-place edit after refresh.
+function openEditGuide(idx) {
+  const guide = allGuides.find(g => g.idx === idx);
+  if (!guide) return;
+
+  document.getElementById('guide-modal-title').textContent = 'Edit Guide';
+  document.getElementById('guide-title-input').value   = guide.guideTitle;
+  document.getElementById('guide-summary-input').value = guide.summary;
+  document.getElementById('guide-content-input').value = guide.content;
+  document.getElementById('guide-author-input').value  = guide.author !== 'Anonymous' ? guide.author : '';
+
+  const game = allGames[guide.gameSlug];
+  if (game) {
+    selectRawgGame({ name: game.name, slug: game.slug, background_image: game.img, released: game.year ? game.year+'-01-01' : '', rating: game.rating, genres: (game.genres||'').split(',').map(s=>({name:s.trim()})), description: game.description||'' });
+  }
+
+  document.querySelectorAll('.type-option').forEach(el => el.classList.remove('selected'));
+  const typeEl = document.querySelector(`.type-option[data-type="${guide.guideType}"]`);
+  if (typeEl) { typeEl.classList.add('selected'); selectedGuideType = guide.guideType; }
+
+  document.getElementById('guide-modal').classList.add('open');
+}
+
+function closeGuideModal() {
+  document.getElementById('guide-modal').classList.remove('open');
+  document.getElementById('game-search-results').innerHTML = '';
+  document.getElementById('game-search-modal').value = '';
+}
+
+function clearGameSelection() {
+  selectedRawgGame = null;
+  document.getElementById('selected-game-display').style.display = 'none';
+  document.getElementById('game-search-modal').value = '';
+  document.getElementById('game-search-results').innerHTML = '';
+}
+
+function selectRawgGame(game) {
+  selectedRawgGame = game;
+  document.getElementById('selected-game-name').textContent = game.name;
+  document.getElementById('selected-game-display').style.display = 'block';
+  document.getElementById('game-search-results').innerHTML = '';
+  document.getElementById('game-search-modal').value = '';
+}
+
+function searchRawgModal(val) {
+  clearTimeout(rawgModalTimer);
+  const q   = val.trim();
+  const res = document.getElementById('game-search-results');
+  if (!q) { res.innerHTML = ''; return; }
+  res.innerHTML = `<div style="padding:10px;color:var(--text-muted);font-size:12px;display:flex;align-items:center;gap:8px"><span class="spinner"></span> Searching RAWG...</div>`;
+
+  rawgModalTimer = setTimeout(async () => {
+    const results = await searchRawg(q, 6);
+    if (!results.length) { res.innerHTML = `<div style="padding:10px;color:var(--text-muted);font-size:12px">No results found.</div>`; return; }
+    res.innerHTML = results.map(r => `
+      <div class="game-search-result" data-action="select-rawg" data-rawg="${escAttr(JSON.stringify(r))}">
+        ${r.background_image ? `<img class="gsr-img" src="${escAttr(r.background_image)}" alt="" onerror="this.style.display='none'">` : '<div class="gsr-img"></div>'}
+        <div class="gsr-info">
+          <div class="gsr-name">${escHtml(r.name)}</div>
+          <div class="gsr-meta">${r.released ? r.released.slice(0,4) : ''}${r.rating ? ' · ⭐ '+r.rating : ''}${r.genres?.length ? ' · '+r.genres.slice(0,3).map(g=>g.name).join(', ') : ''}</div>
+        </div>
+        ${allGames[r.slug] ? '<span class="gsr-check" title="Already in wiki">✓</span>' : ''}
+      </div>`).join('');
+  }, 350);
+}
+
+function saveGuide() {
+  if (!selectedRawgGame) { alert('Please select a game first.'); return; }
+  const title   = document.getElementById('guide-title-input').value.trim();
+  const summary = document.getElementById('guide-summary-input').value.trim();
+  const content = document.getElementById('guide-content-input').value.trim();
+  const author  = document.getElementById('guide-author-input').value.trim();
+  if (!title) { alert('Please enter a guide title.'); return; }
+
+  const g       = selectedRawgGame;
+  const year    = g.released ? g.released.slice(0,4) : '';
+  const genres  = g.genres   ? g.genres.map(gn=>gn.name).join(', ') : '';
+  const imgUrl  = g.background_image || '';
+  const desc    = (g.description||'').replace(/<[^>]*>/g,'').slice(0,500);
+
+  const params = new URLSearchParams();
+  params.set(ENTRY_GAME_NAME,   g.name);
+  params.set(ENTRY_GAME_SLUG,   g.slug);
+  params.set(ENTRY_GAME_IMG,    imgUrl);
+  params.set(ENTRY_GAME_COVER,  imgUrl);
+  params.set(ENTRY_GAME_YEAR,   year);
+  params.set(ENTRY_GAME_RATING, String(g.rating||''));
+  params.set(ENTRY_GAME_GENRES, genres);
+  params.set(ENTRY_GAME_DESC,   desc);
+  params.set(ENTRY_GUIDE_TYPE,  selectedGuideType);
+  params.set(ENTRY_GUIDE_TITLE, title);
+  params.set(ENTRY_SUMMARY,     summary);
+  params.set(ENTRY_CONTENT,     content);
+  params.set(ENTRY_AUTHOR,      author || 'Anonymous');
+
+  window.open(`${FORM_BASE}?usp=pp_url&${params.toString()}`, '_blank');
+  closeGuideModal();
+}
+
+// ── SANITIZE ──────────────────────────────────────────────────
+function sanitizeHTML(html) {
+  const parser = new DOMParser();
+  const doc    = parser.parseFromString(html, 'text/html');
+  function clean(node) {
+    Array.from(node.childNodes).forEach(child => {
+      if (child.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = child.tagName.toLowerCase();
+      if (['script','iframe','object','embed','form','input','button','textarea','select','link','meta','base','noscript'].includes(tag)) {
+        child.remove(); return;
+      }
+      Array.from(child.attributes).forEach(attr => {
+        if (attr.name.startsWith('on')) child.removeAttribute(attr.name);
+      });
+      if (child.hasAttribute('href') && /^(javascript|data|vbscript):/i.test(child.getAttribute('href'))) child.removeAttribute('href');
+      if (child.hasAttribute('src')  && /^(javascript|data|vbscript):/i.test(child.getAttribute('src')))  child.removeAttribute('src');
+      clean(child);
+    });
+  }
+  clean(doc.body);
+  return doc.body.innerHTML;
+}
+
+// ── HASH ROUTING ─────────────────────────────────────────────
+function updateHash(val) {
+  history.pushState(null, '', val ? '#' + encodeURIComponent(val) : '#');
+}
+function readHash(hash) {
+  if (!hash)                        return showHome();
+  if (hash === 'all-games')         return showAllGames();
+  if (hash === 'all-guides')        return showAllGuides();
+  if (hash.startsWith('type:'))     return showByType(hash.slice(5));
+  if (hash.startsWith('game:'))     return showGame(hash.slice(5));
+  if (hash.startsWith('guide:'))    return showGuide(parseInt(hash.slice(6)));
+  showHome();
+}
+window.addEventListener('popstate', () => readHash(decodeURIComponent(location.hash.replace('#',''))));
+
+// ── DELEGATED EVENT HANDLING (single listener, no inline onclick) ──
+document.addEventListener('click', e => {
+  // Ripple
+  const rip = document.createElement('div');
+  rip.className = 'ripple';
+  rip.style.left = `${e.clientX-6}px`;
+  rip.style.top  = `${e.clientY-6}px`;
+  document.body.appendChild(rip);
+  setTimeout(() => rip.remove(), 700);
+
+  const el     = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+
+  if (action === 'home')       return showHome();
+  if (action === 'all-games')  return showAllGames();
+  if (action === 'all-guides') return showAllGuides();
+  if (action === 'write')      return openNewGuideModal();
+  if (action === 'game')       return showGame(el.dataset.slug);
+  if (action === 'guide')      return showGuide(parseInt(el.dataset.idx));
+  if (action === 'edit')       return openEditGuide(parseInt(el.dataset.idx));
+  if (action === 'write-for')  return openNewGuideModal(el.dataset.slug);
+  if (action === 'type')       return showByType(el.dataset.type);
+
+  if (action === 'rawg-new') {
+    try { openNewGuideModal(null, JSON.parse(el.dataset.rawg)); } catch {}
+    return;
+  }
+  if (action === 'select-rawg') {
+    try { selectRawgGame(JSON.parse(el.dataset.rawg)); } catch {}
+    return;
+  }
+
+  if (action === 'toc-scroll') {
+    const target = document.getElementById(el.dataset.tocId);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+    e.preventDefault();
+    return;
+  }
+});
+
+// TOC scroll (links inside guide-body)
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-toc-id]');
+  if (!a) return;
+  e.preventDefault();
+  const target = document.getElementById(a.dataset.tocId);
+  if (target) target.scrollIntoView({ behavior: 'smooth' });
+});
+
+// Sidebar nav
+document.getElementById('nav-home').addEventListener('click', showHome);
+document.getElementById('nav-all-games').addEventListener('click', showAllGames);
+document.getElementById('nav-all-guides').addEventListener('click', showAllGuides);
+document.getElementById('nav-write').addEventListener('click', () => openNewGuideModal());
+document.getElementById('btn-new-guide').addEventListener('click', () => openNewGuideModal());
+document.getElementById('btn-cheatsheet').addEventListener('click', () => document.getElementById('cheatsheet-modal').classList.add('open'));
+document.getElementById('modal-close-btn').addEventListener('click', closeGuideModal);
+document.getElementById('modal-cancel-btn').addEventListener('click', closeGuideModal);
+document.getElementById('modal-save-btn').addEventListener('click', saveGuide);
+document.getElementById('cheatsheet-close-btn').addEventListener('click', () => document.getElementById('cheatsheet-modal').classList.remove('open'));
+document.getElementById('change-game-btn').addEventListener('click', clearGameSelection);
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+// Search input
+document.getElementById('search-input').addEventListener('input', e => handleSearch(e.target.value));
+document.getElementById('search-input').addEventListener('focus', e => handleSearch(e.target.value));
+document.getElementById('search-input').addEventListener('blur',  () => setTimeout(() => { document.getElementById('search-dropdown').style.display='none'; }, 150));
+
+// Type picker
+document.querySelectorAll('.type-option').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.type-option').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedGuideType = el.dataset.type;
+  });
+});
+
+// Game search in modal
+document.getElementById('game-search-modal').addEventListener('input', e => searchRawgModal(e.target.value));
+
+// ── HELPERS ───────────────────────────────────────────────────
+function escHtml(s)  { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+function escAttr(s)  { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+function truncate(s,n) { return s && s.length > n ? s.slice(0,n)+'…' : (s||''); }
+
+// ── INIT ─────────────────────────────────────────────────────
+buildToolbar();
+fetchData();
+</script>
+</body>
+</html>
